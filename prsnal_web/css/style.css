@@ -1,30 +1,813 @@
-
-.carousel-inner {
-    height: 400px;
-    overflow: hidden;
+/* ==========================================
+   一、全域變數與基本重設
+   ========================================== */
+:root {
+  --coffee-dark: #3b2a1f;
+  --coffee-warm: #7a5c45;
+  --shelf-brown: #2e1f14;
+  --orange-warm: #e07a5f;
+  --yellow-pale: #f2cc8f;
+  --green-sage: #81b29a;
+  --gray-blue: #8d99ae;
+  --cream: #f8f4e9;
+  --charcoal: #262626;
+  --radius: 16px;
+  --font-main: "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 
-/* 讓左右控制按鈕高度與箭頭完全垂直置中 */
-#demo .carousel-control-prev,
-#demo .carousel-control-next {
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-    height: 60px;
-}
-
-/* 確保圖片在固定高度下不變形 */
-#demo .carousel-item img {
-    height: 400px;
-    object-fit: cover;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    background-color: #f8f9fa;
-    background-image: url('../img/paper-bg.jpg');
-    background-size: auto;
-    background-repeat: repeat;
-    background-attachment: fixed;
-    min-height: 100vh;
-    margin: 0;
+  font-family: var(--font-main);
+  color: #333;
+  background: #fafafa;
+  overflow-x: hidden;
 }
+
+img { width: 100%; height: 100%; object-fit: cover; display: block; }
+a { text-decoration: none; color: inherit; }
+
+/* ==========================================
+   二、導覽列（.navbar）
+   ========================================== */
+.navbar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 72px;
+  background: transparent;
+  transition: background 0.3s ease;
+  display: flex;
+  align-items: center;
+  padding: 0 5%;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.navbar.scrolled {
+  background: rgba(30, 20, 10, 0.85);
+  backdrop-filter: blur(4px);
+}
+
+.nav-inner {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+
+.nav-links a:hover { color: var(--yellow-pale); }
+
+/* ==========================================
+   三、首頁主視覺（#hero）
+   ========================================== */
+#hero {
+  height: 930px;
+  width: 100%;
+  background-image: url('../images/hero-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.hero-title {
+  padding: 40px 5% 0 5%;
+  color: #fff;
+  font-size: 3rem;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+  margin-top: 72px;
+}
+
+/* ==========================================
+   四、書架目錄區（#bookshelf）
+   ========================================== */
+.bookshelf {
+  height: 580px;
+  width: 100%;
+  background: linear-gradient(to bottom, var(--coffee-dark), var(--coffee-warm));
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+/* 書架容器 */
+.books-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 5%;
+  position: relative;
+  z-index: 2;
+}
+
+/* 底部木質層板 */
+.shelf {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 22px;
+  background: var(--shelf-brown);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
+  border-radius: 4px 4px 0 0;
+  z-index: 1;
+}
+
+/* ==========================================
+   【修正 3】第一本書（關於我）翻書特效
+   ========================================== */
+.book-about {
+  position: relative;
+  width: 70px;
+  height: 260px;
+  perspective: 1200px;
+  transition: width 0.6s ease;
+  z-index: 10;
+}
+
+.book-cover {
+  position: absolute;
+  top: 0; left: 0;
+  width: 70px;
+  height: 260px;
+  background: linear-gradient(to right, #c96a52, #e07a5f, #d97a42);
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1rem;
+  letter-spacing: 2px;
+  writing-mode: vertical-rl;
+  transform-origin: left center;
+  transition: transform 0.6s ease, opacity 0.3s ease;
+  z-index: 2;
+}
+
+.book-about.open .book-cover {
+  transform: rotateY(-180deg);
+  opacity: 0;
+}
+
+.book-inner {
+  position: absolute;
+  top: 0; left: 0;
+  width: 70px;
+  height: 260px;
+  background: var(--cream);
+  border-radius: 4px 8px 8px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease 0.3s, visibility 0.6s ease 0.3s, width 0.6s ease 0.3s;
+  overflow: hidden;
+  z-index: 1;
+  padding: 15px;
+}
+
+.book-about.open .book-inner {
+  width: 560px;
+  opacity: 1;
+  visibility: visible;
+}
+
+.double-page {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  gap: 12px;
+  background: var(--cream);
+  border-radius: 16px;
+}
+
+.page-left {
+  width: 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-left img {
+  max-height: 90%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.page-right {
+  width: 62%;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  writing-mode: horizontal-tb;
+}
+
+.author-name {
+  font-size: 1.1rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.dept {
+  font-size: 0.75rem;
+  color: #666;
+  margin: 0;
+}
+
+.intro {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #444;
+}
+
+.tools-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tools-tags span {
+  background: #e8e4d9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  color: #555;
+}
+
+/* ==========================================
+   書縫（裝訂線）陰影
+   ========================================== */
+.double-page::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 100%;
+  background: linear-gradient(to right,
+    rgba(0,0,0,0.02),
+    rgba(0,0,0,0.12) 40%,
+    rgba(0,0,0,0.18) 50%,
+    rgba(0,0,0,0.12) 60%,
+    rgba(0,0,0,0.02)
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ==========================================
+   【修正 1 & 2 & 3】其他 6 本書本完整樣式
+   尺寸放大 + 立體漸層 + 書脊文字放大
+   ========================================== */
+
+/* 所有書本通用基底 */
+.book {
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+/* 書脊封面通用樣式（含放大文字） */
+.book .book-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.45),
+              inset -3px 0 6px rgba(0,0,0,0.18);
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+  font-weight: bold;
+  transition: transform 0.3s ease;
+}
+
+/* 滑鼠移上去浮起 15px */
+.book .book-cover:hover {
+  transform: translateY(-15px);
+}
+
+/* --- 第 2 本（插畫）：寬 100px，高 360px，橘黃漸層 --- */
+.book-illustration:nth-child(1) {
+  width: 100px;
+  height: 360px;
+}
+.book-illustration:nth-child(1) .book-cover {
+  width: 100px;
+  height: 360px;
+  background: linear-gradient(to right, #d97a42, #f2a65a, #f2cc8f);
+  font-size: 22px;
+  color: #4a3520;
+}
+
+/* --- 第 3 本（繪本）：寬 105px，高 400px，亮黃漸層 --- */
+.book-illustration:nth-child(2) {
+  width: 105px;
+  height: 400px;
+}
+.book-illustration:nth-child(2) .book-cover {
+  width: 105px;
+  height: 400px;
+  background: linear-gradient(to right, #f2cc8f, #f7dfa5, #fff5cc);
+  font-size: 24px;
+  color: #5a4a3a;
+}
+
+/* --- 第 4 本（3D 建模）：寬 120px，高 380px，橄欖綠漸層 --- */
+.book-modeling {
+  width: 120px;
+  height: 380px;
+}
+.book-modeling .book-cover {
+  width: 120px;
+  height: 380px;
+  background: linear-gradient(to right, #6b8e4e, #a3c57b, #d4e09b);
+  font-size: 20px;
+  color: #3a4a2e;
+}
+
+/* --- 第 5 本（平面）：寬 95px，高 340px，淺灰藍漸層 --- */
+.book-graphic:nth-child(1) {
+  width: 95px;
+  height: 340px;
+}
+.book-graphic:nth-child(1) .book-cover {
+  width: 95px;
+  height: 340px;
+  background: linear-gradient(to right, #8d99ae, #b0b8c9, #d5dae5);
+  font-size: 20px;
+  color: #4a5568;
+}
+
+/* --- 第 6 本（視覺）：寬 110px，高 330px，薄荷綠漸層 --- */
+.book-graphic:nth-child(2) {
+  width: 110px;
+  height: 330px;
+}
+.book-graphic:nth-child(2) .book-cover {
+  width: 110px;
+  height: 330px;
+  background: linear-gradient(to right, #6ba38b, #81b29a, #a8d5ba);
+  font-size: 20px;
+  color: #3a5a4b;
+}
+
+/* --- 第 7 本（排版）：寬 100px，高 420px，藍綠漸層 + 向左傾斜 10 度 --- */
+.book-graphic:nth-child(3) {
+  width: 100px;
+  height: 420px;
+  transform: rotate(-10deg);
+  transform-origin: bottom center;
+}
+.book-graphic:nth-child(3) .book-cover {
+  width: 100px;
+  height: 420px;
+  background: linear-gradient(to right, #4a9e8f, #6bb5a7, #8fd4c4);
+  font-size: 22px;
+  color: #2a4a3f;
+}
+
+/* 第 7 本 hover 時浮起效果 */
+.book-graphic:nth-child(3) .book-cover:hover {
+  transform: rotate(-10deg) translateY(-15px);
+}
+
+/* ==========================================
+   五、作品集區塊（#portfolio）
+   ========================================== */
+.portfolio-section {
+  padding: 60px 10%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section-heading {
+  font-size: 2rem;
+  margin-bottom: 24px;
+  padding-left: 10px;
+  border-left: 5px solid var(--orange-warm);
+}
+
+.banner-card {
+  height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.vertical-card {
+  height: 280px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: transform 0.3s;
+}
+
+.vertical-card:hover {
+  transform: scale(1.05);
+}
+
+.illustration-b {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.square-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+  transition: transform 0.3s;
+}
+
+.square-card:hover {
+  transform: scale(1.05);
+}
+
+.big { width: 65%; height: 420px; }
+.small { width: 30%; height: 280px; margin-top: 60px; }
+
+.dark-section {
+  background: var(--charcoal);
+  color: #f0f0f0;
+  padding: 60px 10%;
+  border-radius: 24px;
+}
+
+.dark-section .section-heading {
+  border-color: var(--orange-warm);
+}
+
+.illustration-c {
+  display: flex;
+  gap: 24px;
+}
+
+.large-img {
+  flex: 2;
+  height: 400px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+
+.large-img:hover { transform: scale(1.05); }
+
+.orange-horz-img {
+  flex: 1;
+  height: 400px;
+  background: #d97a42;
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s;
+}
+
+.orange-horz-img:hover { transform: scale(1.05); }
+.orange-horz-img img { opacity: 0.9; }
+
+/* ==========================================
+   六、右下角固定浮動書籤按鈕
+   ========================================== */
+.bookmark-btn {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  z-index: 99;
+  width: 48px;
+  height: 72px;
+  background: var(--orange-warm);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.bookmark-btn:hover {
+  transform: translateY(-5px);
+  background: #c96a52;
+}
+
+.bookmark-tag {
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+  font-weight: bold;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+/* ==========================================
+   七、手機版 RWD（寬度小於 768px）
+   ========================================== */
+@media (max-width: 768px) {
+  .books-container { transform: scale(0.85); gap: 6px; }
+  .cards-row { grid-template-columns: repeat(2, 1fr); }
+  .illustration-b, .illustration-c { flex-direction: column; }
+  .big, .small { width: 100%; height: 300px; }
+  .navbar { padding: 0 4%; }
+  .nav-links { display: none; }
+  .bookshelf { height: 500px; }
+}
+/* === 強制補齊右邊 6 本書的外觀、直排文字與高低差 === */
+
+/* 讓所有書本都站在底部木頭層板上方 */
+.books-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* 統一設定 6 本作品書的立體感、圓角與直排置中文字 */
+.books-container .book:nth-child(n+2) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 6px;
+  color: #ffffff;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+/* 滑鼠移到書本上時平滑浮起 */
+.books-container .book:nth-child(n+2):hover {
+  transform: translateY(-18px);
+}
+
+/* 第 2 本：插畫（橘黃漸層） */
+.books-container .book:nth-child(2) {
+  width: 95px;
+  height: 350px;
+  background: linear-gradient(90deg, #d9822b 0%, #f4b942 55%, #d9822b 100%);
+}
+
+/* 第 3 本：繪本（亮黃漸層） */
+.books-container .book:nth-child(3) {
+  width: 100px;
+  height: 390px;
+  color: #4a3525;
+  background: linear-gradient(90deg, #c9b458 0%, #f3e38a 55%, #c9b458 100%);
+}
+
+/* 第 4 本：3D 建模（橄欖綠漸層） */
+.books-container .book:nth-child(4) {
+  width: 125px;
+  height: 330px;
+  color: #3a3328;
+  background: linear-gradient(90deg, #9aa86f 0%, #cfd89c 55%, #9aa86f 100%);
+}
+
+/* 第 5 本：平面（淺灰藍漸層） */
+.books-container .book:nth-child(5) {
+  width: 85px;
+  height: 310px;
+  color: #333c42;
+  background: linear-gradient(90deg, #7d96a1 0%, #b5cbd3 55%, #7d96a1 100%);
+}
+
+/* 第 6 本：視覺（薄荷綠漸層） */
+.books-container .book:nth-child(6) {
+  width: 115px;
+  height: 295px;
+  color: #2f4238;
+  background: linear-gradient(90deg, #749f8a 0%, #aed4bf 55%, #749f8a 100%);
+}
+
+/* 第 7 本：排版（藍綠漸層，向左微斜靠在前面那本上） */
+.books-container .book:nth-child(7) {
+  width: 95px;
+  height: 365px;
+  background: linear-gradient(90deg, #5d8e94 0%, #99c6cb 55%, #5d8e94 100%);
+  transform: rotate(-8deg);
+  transform-origin: bottom center;
+  margin-left: 10px;
+}
+
+.books-container .book:nth-child(7):hover {
+  transform: rotate(-8deg) translateY(-18px);
+}
+
+/* === 1. 解決「關於我」文字跟中間書縫線重疊 === */
+.book-about .double-page {
+  display: flex;
+  align-items: center;
+  gap: 0; /* 改用左右頁各自的 padding 控制間距 */
+}
+
+/* 左頁（名牌圖片）右側留白，避免貼到中線 */
+.book-about .double-page > :first-child {
+  flex: 0 0 42%;
+  padding-right: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+/* 右頁（個人介紹文字）左側留白，確保文字都在書縫線右邊 */
+.book-about .double-page > :last-child {
+  flex: 1;
+  padding-left: 36px;
+}
+
+/* === 強化版：立體整頁翻書轉場 === */
+.page-flip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  perspective: 2200px; /* 加深透視感，翻轉時更有立體弧度 */
+  opacity: 0;
+  background: rgba(45, 30, 20, 0); /* 底層微微壓暗，凸顯亮色書頁 */
+  transition: opacity 0.2s ease, background 0.3s ease;
+}
+
+.page-flip-overlay.active {
+  opacity: 1;
+  background: rgba(45, 30, 20, 0.35);
+}
+
+.page-flip-sheet {
+  position: absolute;
+  inset: 0;
+  /* 模擬紙張厚度、書縫陰影與翻開時的高光反光 */
+  background: linear-gradient(
+    90deg,
+    #d2c4b0 0%,
+    #f8f4e9 8%,
+    #ffffff 25%,
+    #f8f4e9 65%,
+    #e8dfd1 92%,
+    #c7b8a3 100%
+  );
+  box-shadow: -35px 0 70px rgba(0, 0, 0, 0.45);
+  transform-origin: left center;
+  transform: rotateY(0deg);
+}
+
+/* 延長動畫到 1 秒，讓翻頁曲線清晰可見 */
+.page-flip-overlay.flipping .page-flip-sheet {
+  animation: realisticPageTurn 1s cubic-bezier(0.6, 0.04, 0.2, 1) forwards;
+}
+
+@keyframes realisticPageTurn {
+  0% {
+    transform: rotateY(0deg) skewY(0deg);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  25% {
+    /* 剛翻起時微微傾斜，做出紙張被拉起的動態 */
+    transform: rotateY(-25deg) skewY(-2deg);
+    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.3);
+  }
+  70% {
+    transform: rotateY(-85deg) skewY(-4deg);
+    box-shadow: -50px 0 90px rgba(0, 0, 0, 0.5);
+  }
+  100% {
+    transform: rotateY(-120deg) skewY(0deg);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* === 匕首 3D 模型區：深色背景與 3 欄細節圖 === */
+.cards-row.three-cols {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 20px;
+}
+
+.detail-card {
+  height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s ease;
+}
+
+.detail-card:hover {
+  transform: scale(1.04);
+}
+
+/* === 還原 FigCraft 設計稿：插畫區 B 與深色區 C === */
+
+/* 區塊整體對齊與間距 */
+.illustration-b {
+  display: flex;
+  align-items: flex-start; /* 右邊特寫圖靠上方對齊 */
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto 40px;
+}
+
+.illustration-c {
+  display: flex;
+  align-items: center; /* 深色區右邊南瓜特寫垂直置中 */
+  gap: 32px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* 左邊大圖：顯示完整全圖不裁切 */
+.illustration-b .big {
+  flex: 1.4;
+  height: auto;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.illustration-c .large-img {
+  flex: 1.25;
+  height: auto;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.illustration-b .big img,
+.illustration-c .large-img img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* 右邊局部特寫圖：圓角加大、比例扁一點（還原設計稿） */
+.illustration-b .small {
+  flex: 1;
+  height: 290px;
+  margin-top: 0;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.illustration-b .small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 28% 72%; /* 聚焦在花束與藍色小精靈 */
+  transform: scale(2.1);
+  transition: transform 0.35s ease;
+}
+
+.illustration-c .orange-horz-img {
+  flex: 1;
+  height: 280px;
+  border-radius: 36px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.illustration-c .orange-horz-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%; /* 聚焦在南瓜籃與棒棒糖 */
+  transform: scale(2.2);
+  opacity: 1;
+  transition: transform 0.35s ease;
+}
+
+/* 滑鼠移過去時微微放大 */
+.illustration-b .small:hover img {
+  transform: scale(2.25);
+}
+
+.illustration-c .orange-horz-img:hover img {
+  transform: scale(2.35);
+}
+

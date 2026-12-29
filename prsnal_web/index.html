@@ -1,127 +1,137 @@
+<!-- 網站主結構檔，使用語意化標籤區分導覽、首頁、書架與各作品集區塊 -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="js/vue.js"></script>
-    <script src="bts/bts.js"></script>
-    <link rel="stylesheet" href="bts/bts.css">
-    <link rel="stylesheet" href="css/style.css">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品集演示網站</title>
+  <!-- 引入外部 CSS 樣式表（修正路徑：css/style.css） -->
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body >
-    <header>
+<body>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a class="navbar-brand" href="#">Navbar</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item active">
-                        <a class="nav-link" href="index.html">Home <span class="sr-only"></span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="about.html">About me</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="works.html">works</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="contact.html">Contact</a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-    <div class="container-lg py-3">
-        <div id="demo" class="carousel slide mx-auto" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
-                <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
-                <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
-            </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <img src="img/images (1).jpeg" alt="Los Angeles" class="d-block w-100">
-                </div>
-                <div class="carousel-item w-100">
-                    <img src="img/images (2).jpeg" alt="Chicago" class="d-block w-100">
-                </div>
-                <div class="carousel-item w-100">
-                    <img src="img/images (3).jpeg" alt="New York" class="d-block w-100">
-                </div>
-            </div>
-
-            <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
-                <span class="carousel-control-next-icon"></span>
-            </button>
-        </div>
+  <!-- 1. 導覽列：固定置頂，透明背景 -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <span class="logo">潘侑欣</span>
+      <ul class="nav-links">
+        <li><a href="#hero">首頁</a></li>
+        <li><a href="#bookshelf">目錄</a></li>
+        <li><a href="#illustration">插畫</a></li>
+        <li><a href="#modeling">3D</a></li>
+      </ul>
     </div>
-    </header>
+  </nav>
 
-    <main id="app">
-        <div class="container-lg">
-            <div class="row">
-                <div class="col-md-12 text-center my-2">
-                    <h1>Welcome to My Personal Website</h1>
-                    <p>This is a simple personal website built with HTML, CSS, and JavaScript.</p>
-                </div>
+  <!-- 2. Hero 首頁主視覺 -->
+  <header id="hero">
+    <h1 class="hero-title">作品集演示網站</h1>
+  </header>
+
+  <!-- 3. Features 書架目錄區（展開式布局，修正跑版與文字直排問題） -->
+  <section id="bookshelf" class="bookshelf">
+    <div class="books-container">
+      <!-- 第一本書：關於我（未點擊只顯示書脊，點擊後平滑展開到 560px） -->
+      <div class="book book-about" id="book-about">
+        <div class="book-cover">關於我</div>
+        <div class="book-inner">
+          <div class="double-page">
+            <div class="page-left">
+              <img src="images/id-card.png" alt="身份證">
             </div>
-            
-            <!-- 作品集卡片區塊 -->
-            <div class="row" v-if="works.length > 0">
-                <div class="col-md-4 mb-4" v-for="(work, index) in works" :key="index">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ work.title }}</h5>
-                            <p class="card-text"><strong>分類：</strong>{{ work.category }}</p>
-                            <p class="card-text">{{ work.desc }}</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="page-right">
+              <h2 class="author-name">潘侑欣</h2>
+              <p class="dept">國立臺中科技大學｜多媒體設計系 大三</p>
+              <p class="intro">喜歡用畫面說故事的創作者。</p>
+              <div class="tools-tags">
+                <span>Krita</span> <span>Autodesk Maya</span> <span>Figma</span>
+                <span>DaVinci Resolve</span> <span>HTML/CSS/JS</span>
+              </div>
             </div>
-            
-            <div class="row" v-else>
-                <div class="col-md-12 text-center my-4">
-                    <p>載入中...</p>
-                </div>
-            </div>
+          </div>
         </div>
-    </main>
-    <footer>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12 text-center">             
-                    <p>&copy; 2024 My Personal Website. All rights reserved.</p>
-                </div>
-            </div>
+      </div>
+
+      <!-- 後六本書：點擊後觸發微動畫並捲動至對應區塊 -->
+      <div class="book book-illustration" data-target="illustration">插畫</div>
+      <div class="book book-illustration" data-target="illustration">繪本</div>
+      <div class="book book-modeling" data-target="modeling">3D 建模</div>
+      <div class="book book-graphic" data-target="graphic">平面</div>
+      <div class="book book-graphic" data-target="graphic">視覺</div>
+      <div class="book book-graphic" data-target="graphic">排版</div>
+    </div>
+    <!-- 底部木質層板 -->
+    <div class="shelf"></div>
+  </section>
+
+  <!-- 4. 作品集區塊 -->
+  <main>
+    <!-- 插畫區 A -->
+    <section id="illustration" class="portfolio-section">
+      <h2 class="section-heading">插畫作品</h2>
+      <div class="illustration-a">
+        <div class="banner-card"><img src="images/ill-ban.jpg" alt="插畫橫幅"></div>
+        <div class="cards-row">
+          <div class="vertical-card"><img src="images/ill-1.jpg" alt="作品1"></div>
+          <div class="vertical-card"><img src="images/ill-2.jpg" alt="作品2"></div>
+          <div class="vertical-card"><img src="images/ill-3.jpg" alt="作品3"></div>
+          <div class="vertical-card"><img src="images/ill-4.jpg" alt="作品4"></div>
         </div>
-    </footer>
-    
-    <script>
-        const { createApp } = Vue;
-        
-        createApp({
-            data() {
-                return {
-                    works: []
-                }
-            },
-            mounted() {
-                fetch('/service')
-                    .then(response => response.json())
-                    .then(data => {
-                        this.works = data;
-                    })
-                    .catch(error => {
-                        console.error('Error fetching works:', error);
-                    });
-            }
-        }).mount('#app');
-    </script>
+      </div>
+    </section>
+
+    <!-- 插畫區 B -->
+    <section class="portfolio-section">
+      <div class="illustration-b">
+        <div class="square-card big"><img src="images/ill-b1.jpg" alt="主圖"></div>
+        <div class="square-card small"><img src="images/ill-b2.jpg" alt="副圖"></div>
+      </div>
+    </section>
+
+    <!-- 深色插畫區 C -->
+    <section class="portfolio-section dark-section">
+      <div class="illustration-c">
+        <div class="large-img"><img src="images/ill-c1.jpg" alt="主圖"></div>
+        <div class="orange-horz-img"><img src="images/ill-c2.jpg" alt="橘色橫圖"></div>
+      </div>
+    </section>
+
+    <!-- 3D 建模區 -->
+    <section id="modeling" class="portfolio-section">
+      <h2 class="section-heading">3D 建模</h2>
+      <div class="modeling-a">
+        <div class="banner-card"><img src="images/3d-ban.jpg" alt="場景渲染"></div>
+        <div class="cards-row">
+          <div class="vertical-card"><img src="images/3d-1.jpg" alt="細節1"></div>
+          <div class="vertical-card"><img src="images/3d-2.jpg" alt="細節2"></div>
+          <div class="vertical-card"><img src="images/3d-3.jpg" alt="細節3"></div>
+          <div class="vertical-card"><img src="images/3d-4.jpg" alt="細節4"></div>
+        </div>
+      </div>
+    </section>
+
+   <!-- 3D 建模道具區（匕首模型） -->
+<section id="modeling-dagger" class="portfolio-section dark-section">
+  <h2 class="section-heading">3D 建模－道具與細節</h2>
+  <div class="banner-card">
+    <img src="images/gc-ban.jpg" alt="匕首 3D 模型主圖">
+  </div>
+  <!-- 下方 3 張並排細節與白模圖 -->
+  <div class="cards-row three-cols">
+    <div class="detail-card"><img src="images/特寫2拷貝.jpg" alt="刀柄特寫"></div>
+    <div class="detail-card"><img src="images/正面彩色拷貝.jpg" alt="匕首正視圖"></div>
+    <div class="detail-card"><img src="images/白膜加網格拷貝.jpg" alt="匕首白模與線框"></div>
+  </div>
+</section>
+
+  </main>
+
+  <!-- 5. 右下角固定浮動書籤按鈕 -->
+  <a href="#bookshelf" class="bookmark-btn" id="back-to-top">
+    <span class="bookmark-tag">回目錄</span>
+  </a>
+
+  <!-- 引入 JavaScript（修正路徑：js/script.js） -->
+  <script src="js/script.js"></script>
 </body>
 </html>
